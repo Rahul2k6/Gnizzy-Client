@@ -1,4 +1,4 @@
-import type { ApparelSize, StoreState } from '../types/store';
+import type { ApparelSize, HeroSlide, Review, StoreState } from '../types/store';
 
 export const ORIGINAL_LOGO_PATH = '/assets/aistudio/Gnizzy_Logo_hd__2__308ff725.png';
 export const ORIGINAL_CHOCOLATE_JAR_PATH =
@@ -9,6 +9,158 @@ export const ORIGINAL_LOWER_WEAR_PATH = '/assets/aistudio/image_91e17628.png';
 export const APPAREL_SIZES: ApparelSize[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
 export const STORE_STORAGE_KEY = 'gnizzy_demo_store_v1';
+
+export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
+  {
+    id: 'slide-pose-chocolate',
+    eyebrow: 'Signature Showcase · Pose Mode',
+    headline: 'NOURISH YOUR EVERYDAY.',
+    subheadline:
+      'Premium plant protein arranged in full-depth studio lineup. Chocolate front and center with receding companion jars on left and right.',
+    offerBadge: '450 g & 1 kg Available',
+    ctaLabel: 'Shop Now',
+    ctaRoute: 'shop',
+    secondaryCtaLabel: 'Explore Combos',
+    secondaryCtaRoute: 'combos',
+    mode: 'pose',
+    poseCenter: 'chocolate',
+    enabled: true,
+  },
+  {
+    id: 'slide-offer-combo',
+    eyebrow: 'Limited Campaign Offer',
+    headline: 'DUAL COMBO. FREE UPPER WEAR.',
+    subheadline:
+      'Pair Chocolate + Vanilla Plant Protein and receive one complimentary GNIZZY Gym Upper Wear (₹0) automatically added to your bag.',
+    offerBadge: 'Complimentary Apparel · ₹0',
+    ctaLabel: 'Claim Combo Offer',
+    ctaRoute: 'product',
+    ctaProductSlug: 'chocolate-vanilla-dual-combo',
+    secondaryCtaLabel: 'View All Combos',
+    secondaryCtaRoute: 'combos',
+    mode: 'combo',
+    poseCenter: 'upper_wear',
+    enabled: true,
+  },
+  {
+    id: 'slide-offer-milestone',
+    eyebrow: '10th Customer Milestone',
+    headline: 'UNLOCK GYM LOWER WEAR.',
+    subheadline:
+      'Every 10th distinct eligible customer completing their first paid order receives one complimentary GNIZZY Gym Lower Wear — confirmed strictly post-payment.',
+    offerBadge: 'First-Time Paid Order Reward',
+    ctaLabel: 'Shop Eligible Packs',
+    ctaRoute: 'shop',
+    secondaryCtaLabel: 'Reward Terms',
+    secondaryCtaRoute: 'account',
+    mode: 'milestone',
+    poseCenter: 'lower_wear',
+    enabled: true,
+  },
+  {
+    id: 'slide-pose-vanilla',
+    eyebrow: 'Clean & Versatile Profile',
+    headline: 'PURE VANILLA. EVERY MORNING.',
+    subheadline:
+      'Smooth everyday plant protein crafted for shakes, oats, and chilled water. Inspect the full depth lineup in pose mode.',
+    offerBadge: 'Use Code GNIZZY10 · 10% Off',
+    ctaLabel: 'Explore Vanilla',
+    ctaRoute: 'product',
+    ctaProductSlug: 'vanilla-plant-protein',
+    secondaryCtaLabel: 'Shop All',
+    secondaryCtaRoute: 'shop',
+    mode: 'vanilla',
+    poseCenter: 'vanilla',
+    enabled: true,
+  },
+];
+
+export const SAMPLE_DEMO_REVIEWS: Review[] = [
+  {
+    id: 'REV-DEMO-01',
+    productId: 'prod-chocolate',
+    productName: 'Chocolate Premium Plant Protein',
+    customerId: 'CUS-SEED-01',
+    customerName: 'Arjun K.',
+    rating: 5,
+    title: 'Smooth cocoa finish, zero chalky aftertaste',
+    body: 'Mixes effortlessly in chilled almond milk after morning training. Love that there is no added sugar and the Chocolate 1 kg jar lasts well through my routine.',
+    verifiedPurchase: true,
+    status: 'Approved',
+    isSampleDemo: true,
+    createdAt: daysAgoIso(3, 10),
+  },
+  {
+    id: 'REV-DEMO-02',
+    productId: 'prod-dual-combo',
+    productName: 'Chocolate + Vanilla Dual Combo',
+    customerId: 'CUS-SEED-02',
+    customerName: 'Sneha R.',
+    rating: 5,
+    title: 'Best value combo + gym tee fits great',
+    body: 'Having both flavours keeps mornings interesting. The complimentary gym upper wear arrived neatly packed in size M and feels breathable during workouts.',
+    verifiedPurchase: true,
+    status: 'Approved',
+    isSampleDemo: true,
+    createdAt: daysAgoIso(5, 16),
+  },
+  {
+    id: 'REV-DEMO-03',
+    productId: 'prod-vanilla',
+    productName: 'Vanilla Premium Plant Protein',
+    customerId: 'CUS-SEED-03',
+    customerName: 'Karthik M.',
+    rating: 5,
+    title: 'Versatile in oats and cold shakes',
+    body: 'Subtle vanilla profile that does not overpower fruit smoothies or overnight oats. Light on the stomach even right after an evening run.',
+    verifiedPurchase: true,
+    status: 'Approved',
+    isSampleDemo: true,
+    createdAt: daysAgoIso(7, 13),
+  },
+  {
+    id: 'REV-DEMO-04',
+    productId: 'prod-chocolate',
+    productName: 'Chocolate Premium Plant Protein',
+    customerId: 'CUS-SEED-04',
+    customerName: 'Meera D.',
+    rating: 4,
+    title: 'Consistent daily plant protein',
+    body: 'Clean packaging and quick delivery. Rich chocolate taste with plain water and even better blended with banana and ice.',
+    verifiedPurchase: true,
+    status: 'Approved',
+    isSampleDemo: true,
+    createdAt: daysAgoIso(9, 19),
+  },
+  {
+    id: 'REV-DEMO-05',
+    productId: 'prod-dual-combo',
+    productName: 'Chocolate + Vanilla Dual Combo',
+    customerId: 'CUS-SEED-05',
+    customerName: 'Rohan S.',
+    rating: 5,
+    title: 'Ordered the 1 kg + 1 kg Dual Combo',
+    body: 'Switched both myself and my brother to the Dual Combo. Selecting the upper wear size right inside the cart made checkout super smooth.',
+    verifiedPurchase: true,
+    status: 'Approved',
+    isSampleDemo: true,
+    createdAt: daysAgoIso(11, 12),
+  },
+  {
+    id: 'REV-DEMO-06',
+    productId: 'prod-vanilla',
+    productName: 'Vanilla Premium Plant Protein',
+    customerId: 'CUS-SEED-06',
+    customerName: 'Ananya V.',
+    rating: 4,
+    title: 'Easy to digest and clean flavour',
+    body: 'Started with the 450 g Vanilla jar to test tolerance and already planning to upgrade to the Dual Combo on my next order.',
+    verifiedPurchase: true,
+    status: 'Approved',
+    isSampleDemo: true,
+    createdAt: daysAgoIso(14, 15),
+  },
+];
 
 export const FAQ_ITEMS = [
   {
@@ -1021,11 +1173,13 @@ export function createSeedState(): StoreState {
         usageCount: 1,
       },
     ],
-    // Strictly empty until verified customer reviews are submitted — zero fabricated testimonials!
-    reviews: [],
+    // Preloaded sample demo reviews (clearly marked isSampleDemo, editable/deletable in Admin Portal)
+    reviews: SAMPLE_DEMO_REVIEWS.map((r) => ({ ...r })),
+    sampleReviewsBackfilled: true,
+    heroSlides: DEFAULT_HERO_SLIDES.map((s) => ({ ...s })),
     banners: {
       announcementText:
-        'Complimentary gym upper wear with every eligible Dual Combo · Free shipping on orders ₹1,999+',
+        'Complimentary gym upper wear with every eligible Dual Combo · Free shipping on orders ₹1,999+ · Code GNIZZY10 for 10% off',
       heroEyebrow: 'Premium Plant Nutrition',
       heroHeadline: 'NOURISH YOUR EVERYDAY.',
       heroSubheadline: 'Premium plant protein for your everyday routine.',
@@ -1050,6 +1204,11 @@ export function createSeedState(): StoreState {
         'Every 10th distinct eligible customer who successfully completes their first paid order receives one complimentary GNIZZY gym lower wear, subject to apparel stock. Repeat customers, abandoned carts, unpaid attempts, and cancelled orders are excluded. Eligibility is evaluated solely after payment confirmation.',
       currentEligibleNewCustomerCounter: 9,
       codEnabled: true,
+      upiEnabled: true,
+      cardEnabled: true,
+      netbankingEnabled: true,
+      gstPercent: 18,
+      gatewayFeePercent: 2,
       freeShippingThreshold: 1999,
       standardShippingFee: 99,
       storeNotice:

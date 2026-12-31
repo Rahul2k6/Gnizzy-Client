@@ -19,10 +19,10 @@ import { formatINR } from '../utils/format';
 import {
   ApparelMedia,
   CHOC_CUTOUT_PATH,
-  DARK_FOREST_ROCK_BG,
   EMERALD_ROCK_BG,
   ProductMedia,
 } from '../components/common/ProductMedia';
+import { HeroSlideshow } from '../components/store/HeroSlideshow';
 import { ProductCard } from '../components/store/ProductCard';
 
 export const HomePage: React.FC = () => {
@@ -40,6 +40,12 @@ export const HomePage: React.FC = () => {
     activeProducts.find((p) => p.id === 'prod-chocolate') || activeProducts[0];
   const comboProduct = activeProducts.find((p) => p.isCombo);
   const approvedReviews = state.reviews.filter((r) => r.status === 'Approved');
+  const avgRating =
+    approvedReviews.length > 0
+      ? (
+          approvedReviews.reduce((sum, r) => sum + r.rating, 0) / approvedReviews.length
+        ).toFixed(1)
+      : '0.0';
 
   const featuredVariant =
     chocolateProduct?.variants.find((v) => v.weight === featuredWeight && v.active) ||
@@ -58,127 +64,8 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="bg-[#F5F4F0] text-[#292B29]">
-      {/* 1. CINEMATIC FULL-BLEED HERO — dynamic sunlit emerald forest, sculpted mossy rock & untouched original GNIZZY jar */}
-      <section className="relative overflow-hidden bg-[#0E1916] text-[#F5F4F0] border-b border-[#D5AF76]/25">
-        {/* Slow ambient cinematic drift backdrop */}
-        <img
-          src={DARK_FOREST_ROCK_BG}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="animate-hero-drift absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#09120F]/92 via-[#0F1E1A]/58 to-[#09120F]/18 pointer-events-none"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0D1815]/92 to-transparent pointer-events-none"
-        />
-
-        <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-8 lg:gap-4 min-h-[560px] sm:min-h-[620px] lg:min-h-[660px] pt-12 sm:pt-16 lg:pt-8 pb-10 lg:pb-0">
-            {/* Left Editorial Copy */}
-            <div className="lg:col-span-6 lg:pb-20 space-y-6 animate-fade-rise">
-              <div className="inline-flex items-center gap-2 glass-emerald-subtle rounded-full px-4 py-1.5 text-[11px] tracking-[0.18em] uppercase text-[#D5AF76] font-medium">
-                <Leaf className="w-3.5 h-3.5" strokeWidth={1.6} />
-                {state.banners.heroEyebrow}
-              </div>
-
-              <h1 className="font-serif text-[46px] sm:text-[62px] lg:text-[74px] leading-[0.98] font-medium tracking-[-0.01em] text-[#FAFAFA] drop-shadow-[0_6px_26px_rgba(0,0,0,0.5)]">
-                {state.banners.heroHeadline}
-              </h1>
-
-              <p className="text-base sm:text-[18px] leading-relaxed text-[#F5F4F0]/86 max-w-md drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-                {state.banners.heroSubheadline}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('shop')}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-8 rounded-full bg-[#D5AF76] text-[#12201C] text-sm font-semibold tracking-[0.04em] hover:bg-[#E4C594] transition-all shadow-[0_14px_34px_rgba(213,175,118,0.3)] whitespace-nowrap"
-                >
-                  Shop Now
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.8} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('combos')}
-                  className="inline-flex items-center justify-center h-12 px-8 rounded-full glass-emerald-subtle text-[#FAFAFA] text-sm font-medium tracking-[0.04em] hover:border-[#D5AF76]/70 transition-all whitespace-nowrap"
-                >
-                  Explore Combos
-                </button>
-              </div>
-
-              <div className="inline-flex flex-wrap items-center gap-x-5 gap-y-1.5 glass-emerald-subtle rounded-full px-5 py-2.5 text-xs text-[#F5F4F0]/90">
-                <span>100% Plant-Based</span>
-                <span aria-hidden="true" className="text-[#D5AF76]/70">·</span>
-                <span>No Added Sugar</span>
-                <span aria-hidden="true" className="text-[#D5AF76]/70">·</span>
-                <span>450 g &amp; 1 kg</span>
-              </div>
-            </div>
-
-            {/* Right stage: untouched original Chocolate jar anchored DEAD-ON the flat sunlit limestone rock top */}
-            <div className="lg:col-span-6 relative flex items-end justify-center lg:justify-end min-h-[370px] sm:min-h-[450px] lg:min-h-[610px]">
-              <div
-                aria-hidden="true"
-                className="absolute w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] right-[2%] bottom-[24%] jar-rim-glow pointer-events-none"
-              />
-
-              {/* Exact vertical offset placing jar base squarely on top of the sunlit flat stone ledge */}
-              <div className="relative flex flex-col items-center lg:mr-[6%] mb-[24%] sm:mb-[25%] lg:mb-[27%]">
-                <img
-                  src={CHOC_CUTOUT_PATH}
-                  alt="GNIZZY Premium Plant Protein Chocolate Flavour 450 g"
-                  referrerPolicy="no-referrer"
-                  className="relative z-10 w-[215px] sm:w-[270px] lg:w-[300px] h-auto object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.68)] transition-transform duration-500 hover:-translate-y-1"
-                />
-                {/* Crisp contact shadow anchored on flat rock plane */}
-                <div
-                  aria-hidden="true"
-                  className="w-[84%] h-5 -mt-2.5 rounded-full jar-contact-shadow blur-[4px] pointer-events-none"
-                />
-                <div
-                  aria-hidden="true"
-                  className="w-[112%] h-8 -mt-5 rounded-full jar-contact-shadow blur-[11px] opacity-85 pointer-events-none"
-                />
-              </div>
-
-              {/* Floating frosted-glass Dual Combo + real Gym Upper Wear teaser card */}
-              {comboProduct && selectedComboVariant && (
-                <button
-                  type="button"
-                  onClick={() => navigate('combos')}
-                  className="animate-float-gentle hidden sm:flex absolute bottom-6 left-0 lg:left-4 z-20 items-center gap-3.5 glass-emerald rounded-2xl p-2.5 pr-4 text-left hover:border-[#D5AF76]/60 transition-colors"
-                >
-                  <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#D5AF76]/35 shrink-0">
-                    <ApparelMedia
-                      type="upper_wear"
-                      image={state.apparel.upper_wear.image}
-                      alt={state.apparel.upper_wear.name}
-                      darkBackdrop
-                    />
-                  </div>
-                  <div>
-                    <p className="text-[10px] tracking-[0.14em] uppercase text-[#D5AF76]">
-                      Free With Dual Combo
-                    </p>
-                    <p className="font-serif text-lg text-[#FAFAFA] leading-tight">
-                      Gym Upper Wear
-                    </p>
-                    <p className="font-price text-[11px] text-[#F5F4F0]/78 mt-0.5">
-                      ₹0 · From {formatINR(selectedComboVariant.price)}
-                    </p>
-                  </div>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. CINEMATIC HERO SLIDESHOW — Pose Mode depth lineup & integrated campaign offers */}
+      <HeroSlideshow />
 
       {/* 2. BRAND BENEFITS STRIP */}
       <section className="relative bg-[#11201C] text-[#F5F4F0] border-b border-[#D5AF76]/22">
@@ -628,6 +515,17 @@ export const HomePage: React.FC = () => {
               <h2 className="mt-2 font-serif text-[36px] sm:text-[44px] leading-tight font-medium text-[#172824]">
                 Loved on repeat.
               </h2>
+              {approvedReviews.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-3 text-sm text-[#4F504B]">
+                  <span className="font-price font-semibold text-[#172824] inline-flex items-center gap-1.5">
+                    <span className="text-[#D5AF76] tracking-[0.06em]">★★★★★</span>
+                    {avgRating} / 5.0
+                  </span>
+                  <span className="text-xs text-[#6E6D67]">
+                    ({approvedReviews.length} review{approvedReviews.length === 1 ? '' : 's'} · Sample demo feedback editable in Admin)
+                  </span>
+                </div>
+              )}
             </div>
             <button
               type="button"
@@ -642,11 +540,11 @@ export const HomePage: React.FC = () => {
             <div className="bg-[#F5F4F0] border border-[#DEDEDA] rounded-2xl px-6 py-12 text-center max-w-2xl mx-auto">
               <Sparkles className="w-6 h-6 text-[#D5AF76] mx-auto mb-3" strokeWidth={1.5} />
               <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#172824]">
-                Verified reviews will appear here.
+                No reviews published yet.
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] text-[#5B5C57] leading-relaxed max-w-md mx-auto">
-                We never publish fabricated ratings or placeholder testimonials. Once verified
-                customers share feedback after purchase, approved reviews will be featured here.
+                Reviews submitted on product pages or approved inside the Admin Portal will appear
+                here automatically.
               </p>
               <button
                 type="button"
@@ -659,29 +557,41 @@ export const HomePage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {approvedReviews.slice(0, 6).map((rev) => (
                 <article
                   key={rev.id}
-                  className="bg-[#F5F4F0] border border-[#DEDEDA] rounded-xl p-6 flex flex-col justify-between gap-4"
+                  className="bg-[#F5F4F0] border border-[#DEDEDA] rounded-2xl p-6 flex flex-col justify-between gap-4 shadow-[0_8px_24px_rgba(23,40,36,0.04)] hover:border-[#D5AF76]/60 hover:-translate-y-0.5 transition-all duration-300"
                 >
                   <div>
-                    <p className="font-price text-xs text-[#8E6F3F] tracking-[0.06em]">
-                      {'★'.repeat(rev.rating)}
-                      {'☆'.repeat(Math.max(0, 5 - rev.rating))}
-                    </p>
-                    <h3 className="mt-2 font-serif text-xl font-medium text-[#172824]">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-price text-sm text-[#B68F54] tracking-[0.08em]">
+                        {'★'.repeat(rev.rating)}
+                        {'☆'.repeat(Math.max(0, 5 - rev.rating))}
+                      </p>
+                      <span className="text-[10px] tracking-[0.12em] uppercase text-[#6E6D67]">
+                        {rev.productName.includes('Dual Combo')
+                          ? 'Dual Combo'
+                          : rev.productName.includes('Vanilla')
+                          ? 'Vanilla'
+                          : 'Chocolate'}
+                      </span>
+                    </div>
+                    <h3 className="mt-2.5 font-serif text-[22px] leading-snug font-medium text-[#172824]">
                       {rev.title}
                     </h3>
-                    <p className="mt-1.5 text-sm text-[#4F504B] leading-relaxed">{rev.body}</p>
+                    <p className="mt-2 text-sm text-[#4F504B] leading-relaxed">{rev.body}</p>
+                    {rev.adminReply && (
+                      <div className="mt-3 p-3 rounded-lg bg-[#FAFAFA] border-l-2 border-[#D5AF76] text-xs text-[#4F504B]">
+                        <span className="font-semibold text-[#172824]">GNIZZY Reply: </span>
+                        {rev.adminReply}
+                      </div>
+                    )}
                   </div>
-                  <div className="text-xs text-[#6E6D67] border-t border-[#DEDEDA] pt-3">
-                    <span>{rev.customerName}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#6E6D67] border-t border-[#DEDEDA] pt-3">
+                    <span className="font-medium text-[#172824]">{rev.customerName}</span>
                     {rev.verifiedPurchase && (
-                      <>
-                        <span aria-hidden="true"> · </span>
-                        <span className="text-[#326D63]">Verified Purchase</span>
-                      </>
+                      <span className="text-[#326D63] font-medium">Verified Buyer</span>
                     )}
                   </div>
                 </article>

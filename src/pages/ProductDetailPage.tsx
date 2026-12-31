@@ -180,10 +180,10 @@ export const ProductDetailPage: React.FC = () => {
           <div className="space-y-6">
             {productReviews.length === 0 ? (
               <div className="p-6 rounded-lg bg-[#F5F4F0] border border-[#DEDEDA] text-center">
-                <p className="font-serif text-2xl text-[#172824]">No verified reviews yet.</p>
+                <p className="font-serif text-2xl text-[#172824]">No reviews yet.</p>
                 <p className="mt-1.5 text-sm text-[#5B5C57]">
-                  We do not publish fabricated testimonials. Submit a demonstration review below —
-                  it enters Admin Moderation before appearing publicly.
+                  Submit a demonstration review below — it enters Admin Moderation before appearing
+                  publicly.
                 </p>
               </div>
             ) : (
@@ -202,6 +202,12 @@ export const ProductDetailPage: React.FC = () => {
                     </div>
                     <h4 className="mt-1 font-serif text-xl text-[#172824]">{rev.title}</h4>
                     <p className="mt-1 text-sm text-[#4F504B]">{rev.body}</p>
+                    {rev.adminReply && (
+                      <div className="mt-2.5 p-3 rounded-lg bg-[#FAFAFA] border-l-2 border-[#D5AF76] text-xs text-[#4F504B]">
+                        <span className="font-semibold text-[#172824]">GNIZZY Reply: </span>
+                        {rev.adminReply}
+                      </div>
+                    )}
                     <p className="mt-2 text-xs text-[#6E6D67]">
                       {rev.customerName}
                       {rev.verifiedPurchase ? ' · Verified Purchase' : ''}

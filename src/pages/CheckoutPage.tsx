@@ -316,20 +316,32 @@ export const CheckoutPage: React.FC = () => {
     {
       id: 'upi',
       label: 'UPI (GPay / PhonePe / Paytm)',
-      desc: 'Simulated instant payment confirmation',
+      desc:
+        (state.settings.upiEnabled ?? true)
+          ? 'Simulated instant payment confirmation'
+          : 'Currently disabled in Admin Payments',
       icon: Smartphone,
+      disabled: !(state.settings.upiEnabled ?? true),
     },
     {
       id: 'card',
       label: 'Credit or Debit Card',
-      desc: 'No actual card credentials collected',
+      desc:
+        (state.settings.cardEnabled ?? true)
+          ? 'No actual card credentials collected'
+          : 'Currently disabled in Admin Payments',
       icon: CreditCard,
+      disabled: !(state.settings.cardEnabled ?? true),
     },
     {
       id: 'netbanking',
       label: 'Net Banking',
-      desc: 'Simulated bank approval step',
+      desc:
+        (state.settings.netbankingEnabled ?? true)
+          ? 'Simulated bank approval step'
+          : 'Currently disabled in Admin Payments',
       icon: Landmark,
+      disabled: !(state.settings.netbankingEnabled ?? true),
     },
     {
       id: 'cod',

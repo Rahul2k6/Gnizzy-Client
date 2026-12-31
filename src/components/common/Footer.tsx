@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Instagram } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { GnizzyLogo } from './GnizzyLogo';
 
@@ -192,35 +192,22 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-sm text-[#F5F4F0]/82">
               <li>
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/gnizzyofficial/"
                   target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#FAFAFA] transition-colors"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[#F5F4F0]/90 hover:text-[#D5AF76] transition-colors group"
                 >
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://youtube.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#FAFAFA] transition-colors"
-                >
-                  YouTube
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://linkedin.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#FAFAFA] transition-colors"
-                >
-                  LinkedIn
+                  <span className="w-8 h-8 rounded-full border border-[#D5AF76]/40 bg-[#172824]/70 flex items-center justify-center group-hover:border-[#D5AF76] group-hover:bg-[#D5AF76]/15 transition-colors">
+                    <Instagram className="w-4 h-4 text-[#D5AF76]" strokeWidth={1.6} />
+                  </span>
+                  <span className="font-medium tracking-[0.01em]">@gnizzyofficial</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" strokeWidth={1.6} />
                 </a>
               </li>
             </ul>
+            <p className="text-xs text-[#F5F4F0]/55 leading-relaxed pt-1">
+              Official Instagram for launches, offers &amp; community updates.
+            </p>
           </div>
         </div>
 

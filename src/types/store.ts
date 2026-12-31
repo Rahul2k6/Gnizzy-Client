@@ -185,6 +185,8 @@ export interface Order {
   total: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  paymentReference?: string;
+  gatewayFee?: number;
   orderStatus: OrderStatus;
   timeline: OrderTimelineStep[];
   eligibleNewCustomerCountAtOrder?: number;
@@ -236,7 +238,25 @@ export interface Review {
   body: string;
   verifiedPurchase: boolean;
   status: 'Pending' | 'Approved' | 'Hidden';
+  adminReply?: string;
+  isSampleDemo?: boolean;
   createdAt: string;
+}
+
+export interface HeroSlide {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  subheadline: string;
+  offerBadge?: string;
+  ctaLabel: string;
+  ctaRoute: AppRoute;
+  ctaProductSlug?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaRoute?: AppRoute;
+  mode: 'pose' | 'combo' | 'milestone' | 'vanilla';
+  poseCenter: 'chocolate' | 'vanilla' | 'upper_wear' | 'lower_wear';
+  enabled: boolean;
 }
 
 export interface HomepageBanner {
@@ -262,6 +282,11 @@ export interface CampaignSettings {
   tenthCustomerTerms: string;
   currentEligibleNewCustomerCounter: number;
   codEnabled: boolean;
+  upiEnabled?: boolean;
+  cardEnabled?: boolean;
+  netbankingEnabled?: boolean;
+  gstPercent?: number;
+  gatewayFeePercent?: number;
   freeShippingThreshold: number;
   standardShippingFee: number;
   storeNotice: string;
@@ -292,6 +317,8 @@ export interface StoreState {
   rewardAllocations: RewardAllocationRecord[];
   coupons: Coupon[];
   reviews: Review[];
+  sampleReviewsBackfilled?: boolean;
+  heroSlides?: HeroSlide[];
   banners: HomepageBanner;
   settings: CampaignSettings;
   newsletterSubscribers: NewsletterSubscriber[];

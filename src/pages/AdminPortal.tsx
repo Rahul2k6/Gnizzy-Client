@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BarChart3,
   Boxes,
+  CreditCard,
   Gift,
   Image as ImageIcon,
   Layers,
@@ -15,36 +16,41 @@ import {
   Settings,
   ShoppingCart,
   Tag,
+  Trash2,
   Upload,
   Users,
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { APPAREL_SIZES } from '../data/seedData';
+import { APPAREL_SIZES, DEFAULT_HERO_SLIDES } from '../data/seedData';
 import type {
   ApparelSize,
   ApparelType,
   Coupon,
+  HeroSlide,
   OrderStatus,
   Product,
   ProductVariant,
 } from '../types/store';
 import { formatDateTime, formatINR, formatShortDate, generateId } from '../utils/format';
+import { AdminAnalyticsPanel } from '../components/admin/AdminAnalyticsPanel';
+import { AdminPaymentsPanel } from '../components/admin/AdminPaymentsPanel';
 import { GnizzyLogo } from '../components/common/GnizzyLogo';
 import { ApparelMedia, ProductMedia } from '../components/common/ProductMedia';
 
 const ADMIN_NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { key: 'products', label: 'Products & Variants', icon: Package },
+  { key: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { key: 'payments', label: 'Payments', icon: CreditCard },
   { key: 'orders', label: 'Orders', icon: ShoppingCart },
-  { key: 'customers', label: 'Customers', icon: Users },
+  { key: 'products', label: 'Products & Variants', icon: Package },
   { key: 'inventory', label: 'Inventory', icon: Boxes },
+  { key: 'customers', label: 'Customers', icon: Users },
   { key: 'combos', label: 'Combo Management', icon: Layers },
   { key: 'rewards', label: 'Reward Campaigns', icon: Gift },
   { key: 'coupons', label: 'Coupons', icon: Tag },
   { key: 'reviews', label: 'Reviews', icon: MessageSquare },
-  { key: 'banners', label: 'Homepage Banners', icon: ImageIcon },
-  { key: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { key: 'banners', label: 'Slideshow & Banners', icon: ImageIcon },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -78,10 +84,13 @@ export const AdminPortal: React.FC = () => {
     adminUpdateApparel,
     adminSaveCoupon,
     adminDeleteCoupon,
+    adminAddReview,
     adminUpdateReviewStatus,
+    adminReplyReview,
+    adminDeleteReview,
+    adminUpdateHeroSlides,
     adminUpdateBanners,
     adminUpdateSettings,
-    adminResolveInquiry,
     adminResetDemoData,
     pushToast,
   } = useStore();
@@ -98,8 +107,19 @@ export const AdminPortal: React.FC = () => {
   const [newCouponVal, setNewCouponVal] = useState(10);
   const [newCouponMin, setNewCouponMin] = useState(1500);
 
-  // Banners form draft
+  // Banners & Hero Slideshow drafts
   const [bannerDraft, setBannerDraft] = useState(state.banners);
+  const [slidesDraft, setSlidesDraft] = useState<HeroSlide[]>(
+    state.heroSlides && state.heroSlides.length > 0 ? state.heroSlides : DEFAULT_HERO_SLIDES
+  );
+
+  // Reviews add & reply states
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [newRevProductId, setNewRevProductId] = useState('prod-chocolate');
+  const [newRevAuthor, setNewRevAuthor] = useState('');
+  const [newRevRating, setNewRevRating] = useState(5);
+  const [newRevTitle, setNewRevTitle] = useState('');
+  const [newRevBody, setNewRevBody] = useState('');
 
   // Computed Admin KPIs
   const metrics = useMemo(() => {
@@ -286,7 +306,14 @@ export const AdminPortal: React.FC = () => {
               onClick={() => {
                 setAdminTab(item.key);
                 setMobileNavOpen(false);
-                if (item.key === 'banners') setBannerDraft(state.banners);
+                if (item.key === 'banners') {
+                  setBannerDraft(state.banners);
+                  setSlidesDraft(
+                    state.heroSlides && state.heroSlides.length > 0
+                      ? state.heroSlides
+                      : DEFAULT_HERO_SLIDES
+                  );
+                }
               }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors text-left ${
                 active
@@ -396,6 +423,50 @@ export const AdminPortal: React.FC = () => {
                 ))}
               </div>
 
+              {/* Operational Alerts & Quick Actions */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {[
+                  {
+                    label: 'Pending COD / Failed',
+                    count: state.orders.filter(
+                      (o) => o.paymentStatus === 'Pending COD' || o.paymentStatus === 'Failed'
+                    ).length,
+                    target: 'payments',
+                    accent: 'text-[#8E6F3F]',
+                  },
+                  {
+                    label: 'Pending Reviews',
+                    count: state.reviews.filter((r) => r.status === 'Pending').length,
+                    target: 'reviews',
+                    accent: 'text-[#326D63]',
+                  },
+                  {
+                    label: 'Low-Stock Alerts',
+                    count: metrics.lowStockVariants.length,
+                    target: 'inventory',
+                    accent: 'text-[#8C3636]',
+                  },
+                  {
+                    label: 'Open Support Tickets',
+                    count: state.supportInquiries.filter((q) => q.status === 'Open').length,
+                    target: 'analytics',
+                    accent: 'text-[#172824]',
+                  },
+                ].map((a) => (
+                  <button
+                    key={a.label}
+                    type="button"
+                    onClick={() => setAdminTab(a.target)}
+                    className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#FAFAFA] border border-[#DEDEDA] hover:border-[#D5AF76] text-left transition-colors"
+                  >
+                    <span className="text-xs text-[#5B5C57]">{a.label}</span>
+                    <span className={`font-price text-base font-semibold ${a.accent}`}>
+                      {a.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
               {/* Authoritative 10th-customer counter callout */}
               <div className="bg-[#172824] text-[#F5F4F0] rounded-xl border border-[#D5AF76]/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -416,13 +487,22 @@ export const AdminPortal: React.FC = () => {
                     .)
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAdminTab('rewards')}
-                  className="h-10 px-6 rounded-full bg-[#D5AF76] text-[#172824] text-xs font-semibold shrink-0"
-                >
-                  Manage Campaigns
-                </button>
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setAdminTab('payments')}
+                    className="h-10 px-5 rounded-full border border-[#D5AF76]/55 text-[#F5F4F0] text-xs font-medium hover:bg-white/10"
+                  >
+                    View Payments
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdminTab('rewards')}
+                    className="h-10 px-6 rounded-full bg-[#D5AF76] text-[#172824] text-xs font-semibold"
+                  >
+                    Manage Campaigns
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1411,146 +1491,346 @@ export const AdminPortal: React.FC = () => {
             </div>
           )}
 
-          {/* 9. REVIEWS */}
+          {/* PAYMENTS LEDGER & GATEWAY */}
+          {adminTab === 'payments' && <AdminPaymentsPanel />}
+
+          {/* 9. REVIEWS MODERATION */}
           {adminTab === 'reviews' && (
-            <div className="space-y-4">
-              {state.reviews.length === 0 ? (
-                <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-10 text-center">
-                  <p className="font-serif text-2xl text-[#172824]">No reviews submitted yet.</p>
-                  <p className="mt-1.5 text-sm text-[#6E6D67]">
-                    No fabricated reviews are preloaded. Reviews submitted on Product Detail pages
-                    will appear here for moderation.
-                  </p>
-                </div>
-              ) : (
-                state.reviews.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div>
-                      <p className="text-xs text-[#8E6F3F] font-price">
-                        {'★'.repeat(rev.rating)} · {rev.productName} · {rev.status}
-                      </p>
-                      <p className="font-serif text-xl text-[#172824]">{rev.title}</p>
-                      <p className="text-sm text-[#5B5C57]">{rev.body}</p>
-                      <p className="text-xs text-[#6E6D67] mt-1">
-                        {rev.customerName} · {formatShortDate(rev.createdAt)}
-                      </p>
-                    </div>
-                    <div className="flex gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => adminUpdateReviewStatus(rev.id, 'Approved')}
-                        className="h-8 px-4 rounded-full bg-[#20372F] text-[#FAFAFA] text-xs"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => adminUpdateReviewStatus(rev.id, 'Hidden')}
-                        className="h-8 px-4 rounded-full border border-[#DEDEDA] text-xs"
-                      >
-                        Hide
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {/* 10. HOMEPAGE BANNERS */}
-          {adminTab === 'banners' && (
-            <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-6 space-y-4 max-w-3xl">
-              <h2 className="font-serif text-2xl font-medium text-[#172824]">
-                Storefront Copy &amp; Banners
-              </h2>
-              {(
-                [
-                  ['announcementText', 'Announcement Bar Text'],
-                  ['heroHeadline', 'Hero Headline'],
-                  ['heroSubheadline', 'Hero Subheadline'],
-                  ['dualComboHeadline', 'Dual Combo Campaign Headline'],
-                  ['dualComboSubheadline', 'Dual Combo Subheadline'],
-                  ['philosophyHeadline', 'Brand Philosophy Headline'],
-                ] as const
-              ).map(([key, label]) => (
-                <div key={key}>
-                  <label className="text-xs text-[#6E6D67]">{label}</label>
-                  <input
-                    type="text"
-                    value={bannerDraft[key]}
-                    onChange={(e) =>
-                      setBannerDraft({ ...bannerDraft, [key]: e.target.value })
-                    }
-                    className="w-full h-10 mt-1 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-sm"
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => adminUpdateBanners(bannerDraft)}
-                className="h-11 px-8 rounded-full bg-[#20372F] text-[#FAFAFA] text-sm font-medium"
-              >
-                Save Storefront Banners
-              </button>
-            </div>
-          )}
-
-          {/* 11. ANALYTICS */}
-          {adminTab === 'analytics' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-5">
-                  <p className="text-xs text-[#6E6D67]">Newsletter Subscribers</p>
-                  <p className="font-price text-3xl font-semibold text-[#172824] mt-1">
-                    {state.newsletterSubscribers.length}
-                  </p>
-                </div>
-                <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-5">
-                  <p className="text-xs text-[#6E6D67]">Support Inquiries</p>
-                  <p className="font-price text-3xl font-semibold text-[#172824] mt-1">
-                    {state.supportInquiries.length}
-                  </p>
-                </div>
-                <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-5">
-                  <p className="text-xs text-[#6E6D67]">Conversion Demo Rate</p>
-                  <p className="font-price text-3xl font-semibold text-[#172824] mt-1">
-                    {metrics.totalCustomers > 0
-                      ? `${Math.round((metrics.totalOrders / metrics.totalCustomers) * 100) / 100} ord/cust`
-                      : '—'}
-                  </p>
-                </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Total Reviews', val: state.reviews.length },
+                  { label: 'Approved Live', val: state.reviews.filter((r) => r.status === 'Approved').length },
+                  { label: 'Pending Approval', val: state.reviews.filter((r) => r.status === 'Pending').length },
+                  {
+                    label: 'Average Rating',
+                    val:
+                      state.reviews.length > 0
+                        ? `${(
+                            state.reviews.reduce((s, r) => s + r.rating, 0) / state.reviews.length
+                          ).toFixed(1)} ★`
+                        : '—',
+                  },
+                ].map((k) => (
+                  <div key={k.label} className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-4">
+                    <p className="text-xs text-[#6E6D67]">{k.label}</p>
+                    <p className="font-price text-2xl font-semibold text-[#172824] mt-1">{k.val}</p>
+                  </div>
+                ))}
               </div>
 
-              {state.supportInquiries.length > 0 && (
-                <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-6 space-y-3">
-                  <h3 className="font-serif text-2xl text-[#172824]">Logged Support Inquiries</h3>
-                  {state.supportInquiries.map((q) => (
+              {/* Add Sample / Verified Review Form */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const p = state.products.find((item) => item.id === newRevProductId);
+                  if (!p || !newRevAuthor.trim() || !newRevTitle.trim() || !newRevBody.trim()) return;
+                  adminAddReview({
+                    productId: p.id,
+                    productName: p.name,
+                    customerId: 'ADMIN-ADD',
+                    customerName: newRevAuthor.trim(),
+                    rating: newRevRating,
+                    title: newRevTitle.trim(),
+                    body: newRevBody.trim(),
+                    verifiedPurchase: true,
+                    status: 'Approved',
+                    isSampleDemo: true,
+                  });
+                  setNewRevAuthor('');
+                  setNewRevTitle('');
+                  setNewRevBody('');
+                }}
+                className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-5 space-y-3"
+              >
+                <h2 className="font-serif text-xl font-medium text-[#172824]">Add Review (Demo)</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <select
+                    value={newRevProductId}
+                    onChange={(e) => setNewRevProductId(e.target.value)}
+                    className="h-10 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-xs"
+                  >
+                    {state.products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.shortName}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    value={newRevAuthor}
+                    onChange={(e) => setNewRevAuthor(e.target.value)}
+                    placeholder="Customer name"
+                    className="h-10 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-xs"
+                  />
+                  <select
+                    value={newRevRating}
+                    onChange={(e) => setNewRevRating(Number(e.target.value))}
+                    className="h-10 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-xs font-price"
+                  >
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={n}>
+                        {n} Star{n > 1 ? 's' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={newRevTitle}
+                  onChange={(e) => setNewRevTitle(e.target.value)}
+                  placeholder="Review headline"
+                  className="w-full h-10 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-xs"
+                />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={newRevBody}
+                    onChange={(e) => setNewRevBody(e.target.value)}
+                    placeholder="Review comment..."
+                    className="flex-1 h-10 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="h-10 px-6 rounded-full bg-[#20372F] text-[#FAFAFA] text-xs font-medium shrink-0"
+                  >
+                    Publish Review
+                  </button>
+                </div>
+              </form>
+
+              {state.reviews.length === 0 ? (
+                <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-10 text-center">
+                  <p className="font-serif text-2xl text-[#172824]">No reviews found.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {state.reviews.map((rev) => (
                     <div
-                      key={q.id}
-                      className="p-4 rounded-lg bg-[#F5F4F0] border border-[#DEDEDA] flex items-center justify-between gap-4 text-sm"
+                      key={rev.id}
+                      className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-5 space-y-3"
                     >
-                      <div>
-                        <p className="font-medium text-[#172824]">
-                          {q.subject} · {q.name} ({q.email})
-                        </p>
-                        <p className="text-xs text-[#5B5C57]">{q.message}</p>
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <p className="text-xs text-[#8E6F3F] font-price">
+                            {'★'.repeat(rev.rating)} · {rev.productName} ·{' '}
+                            <span
+                              className={
+                                rev.status === 'Approved'
+                                  ? 'text-[#1E5648] font-medium'
+                                  : rev.status === 'Pending'
+                                  ? 'text-[#8E6F3F] font-medium'
+                                  : 'text-[#6E6D67]'
+                              }
+                            >
+                              {rev.status}
+                            </span>
+                            {rev.isSampleDemo ? ' · Sample Demo' : ''}
+                          </p>
+                          <p className="font-serif text-xl text-[#172824]">{rev.title}</p>
+                          <p className="text-sm text-[#5B5C57]">{rev.body}</p>
+                          <p className="text-xs text-[#6E6D67]">
+                            {rev.customerName} · {formatShortDate(rev.createdAt)}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => adminUpdateReviewStatus(rev.id, 'Approved')}
+                            className="h-8 px-3.5 rounded-full bg-[#20372F] text-[#FAFAFA] text-xs"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => adminUpdateReviewStatus(rev.id, 'Hidden')}
+                            className="h-8 px-3.5 rounded-full border border-[#DEDEDA] text-xs"
+                          >
+                            Hide
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => adminDeleteReview(rev.id)}
+                            className="h-8 w-8 rounded-full border border-[#E5B8B8] text-[#8C3636] flex items-center justify-center hover:bg-[#FDF2F2]"
+                            aria-label="Delete review"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" strokeWidth={1.6} />
+                          </button>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => adminResolveInquiry(q.id)}
-                        className="h-8 px-4 rounded-full border border-[#DEDEDA] text-xs shrink-0"
-                      >
-                        {q.status}
-                      </button>
+
+                      <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#ECEAE3]">
+                        <input
+                          type="text"
+                          value={replyDrafts[rev.id] ?? rev.adminReply ?? ''}
+                          onChange={(e) =>
+                            setReplyDrafts({ ...replyDrafts, [rev.id]: e.target.value })
+                          }
+                          placeholder="Write an official GNIZZY reply..."
+                          className="flex-1 h-9 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            adminReplyReview(rev.id, replyDrafts[rev.id] ?? rev.adminReply ?? '')
+                          }
+                          className="h-9 px-4 rounded-full border border-[#20372F] text-[#172824] text-xs font-medium hover:bg-[#20372F] hover:text-[#FAFAFA]"
+                        >
+                          Save Reply
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
           )}
+
+          {/* 10. SLIDESHOW & HOMEPAGE BANNERS */}
+          {adminTab === 'banners' && (
+            <div className="space-y-6">
+              <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-6 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-serif text-2xl font-medium text-[#172824]">
+                      Hero Slideshow &amp; Pose Mode Offers
+                    </h2>
+                    <p className="text-xs text-[#6E6D67]">
+                      Edit headlines, offer badges, pose mode front products, and slide visibility.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => adminUpdateHeroSlides(slidesDraft)}
+                    className="h-10 px-6 rounded-full bg-[#20372F] text-[#FAFAFA] text-xs font-medium shrink-0"
+                  >
+                    Save Slideshow
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {slidesDraft.map((slide, idx) => (
+                    <div
+                      key={slide.id}
+                      className="p-4 rounded-xl bg-[#F5F4F0] border border-[#DEDEDA] space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#326D63]">
+                          Slide 0{idx + 1} · {slide.mode}
+                        </span>
+                        <label className="inline-flex items-center gap-1.5 text-xs text-[#172824] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={slide.enabled}
+                            onChange={(e) => {
+                              const next = [...slidesDraft];
+                              next[idx] = { ...slide, enabled: e.target.checked };
+                              setSlidesDraft(next);
+                            }}
+                            className="w-4 h-4 accent-[#20372F]"
+                          />
+                          Enabled
+                        </label>
+                      </div>
+
+                      <input
+                        type="text"
+                        value={slide.headline}
+                        onChange={(e) => {
+                          const next = [...slidesDraft];
+                          next[idx] = { ...slide, headline: e.target.value };
+                          setSlidesDraft(next);
+                        }}
+                        placeholder="Slide headline"
+                        className="w-full h-9 px-3 rounded-lg border border-[#DEDEDA] bg-white text-xs font-medium"
+                      />
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={slide.offerBadge || ''}
+                          onChange={(e) => {
+                            const next = [...slidesDraft];
+                            next[idx] = { ...slide, offerBadge: e.target.value };
+                            setSlidesDraft(next);
+                          }}
+                          placeholder="Offer badge"
+                          className="h-9 px-3 rounded-lg border border-[#DEDEDA] bg-white text-xs"
+                        />
+                        <select
+                          value={slide.poseCenter}
+                          onChange={(e) => {
+                            const next = [...slidesDraft];
+                            next[idx] = {
+                              ...slide,
+                              poseCenter: e.target.value as HeroSlide['poseCenter'],
+                            };
+                            setSlidesDraft(next);
+                          }}
+                          className="h-9 px-3 rounded-lg border border-[#DEDEDA] bg-white text-xs"
+                        >
+                          <option value="chocolate">Front: Chocolate</option>
+                          <option value="vanilla">Front: Vanilla</option>
+                          <option value="upper_wear">Front: Upper Wear</option>
+                          <option value="lower_wear">Front: Lower Wear</option>
+                        </select>
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={slide.subheadline}
+                        onChange={(e) => {
+                          const next = [...slidesDraft];
+                          next[idx] = { ...slide, subheadline: e.target.value };
+                          setSlidesDraft(next);
+                        }}
+                        className="w-full p-2.5 rounded-lg border border-[#DEDEDA] bg-white text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-[#FAFAFA] border border-[#DEDEDA] rounded-xl p-6 space-y-4 max-w-3xl">
+                <h2 className="font-serif text-2xl font-medium text-[#172824]">
+                  Storefront Copy &amp; Announcement Bar
+                </h2>
+                {(
+                  [
+                    ['announcementText', 'Announcement Bar Text'],
+                    ['dualComboHeadline', 'Dual Combo Campaign Headline'],
+                    ['dualComboSubheadline', 'Dual Combo Subheadline'],
+                    ['philosophyHeadline', 'Brand Philosophy Headline'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div key={key}>
+                    <label className="text-xs text-[#6E6D67]">{label}</label>
+                    <input
+                      type="text"
+                      value={bannerDraft[key]}
+                      onChange={(e) =>
+                        setBannerDraft({ ...bannerDraft, [key]: e.target.value })
+                      }
+                      className="w-full h-10 mt-1 px-3 rounded-lg border border-[#DEDEDA] bg-[#F5F4F0] text-sm"
+                    />
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => adminUpdateBanners(bannerDraft)}
+                  className="h-11 px-8 rounded-full bg-[#20372F] text-[#FAFAFA] text-sm font-medium"
+                >
+                  Save Storefront Copy
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 11. EXECUTIVE ANALYTICS */}
+          {adminTab === 'analytics' && <AdminAnalyticsPanel />}
 
           {/* 12. SETTINGS */}
           {adminTab === 'settings' && (
@@ -1609,7 +1889,7 @@ export const AdminPortal: React.FC = () => {
                 <h3 className="font-serif text-xl text-[#172824]">Reset Demonstration Data</h3>
                 <p className="text-xs text-[#6E6D67] leading-relaxed">
                   Clears all browser-local changes, uploaded demo images, test orders, and restores
-                  the original GNIZZY seed dataset (9 demo orders, counter at 9, zero reviews).
+                  the original GNIZZY seed dataset (9 demo orders, counter at 9, 6 sample reviews).
                 </p>
                 {!confirmReset ? (
                   <button

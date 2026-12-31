@@ -244,7 +244,7 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
  * (until client uploads official Vanilla photography via Admin Portal).
  * Preserves brand honesty: no fabricated mascots, labels, or nutrition values.
  */
-const RealisticVanillaJar: React.FC<{ weight?: string; dark?: boolean }> = ({
+export const RealisticVanillaJar: React.FC<{ weight?: string; dark?: boolean }> = ({
   weight,
   dark = false,
 }) => {

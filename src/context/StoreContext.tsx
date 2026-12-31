@@ -4,10 +4,12 @@ import {
   addReview,
   computeCartRewards,
   computeCartTotals,
+  deleteReview,
   findProductAndVariant,
   getActiveWishlist,
   loadStoreState,
   placeSimulatedOrder,
+  replyToReview,
   resetStoreState,
   saveStoreState,
   selectTenthRewardSize,
@@ -16,6 +18,8 @@ import {
   updateBanners,
   updateCartItemQty,
   updateCartRewardSize,
+  updateHeroSlides,
+  updateOrderPaymentStatusAdmin,
   updateOrderStatusAdmin,
   updateReviewStatus,
   updateSettings,
@@ -34,9 +38,11 @@ import type {
   ComputedCartReward,
   Coupon,
   Customer,
+  HeroSlide,
   HomepageBanner,
   Order,
   OrderStatus,
+  PaymentStatus,
   Product,
   Review,
   StoreState,
@@ -108,10 +114,15 @@ interface StoreContextValue {
   adminSaveProduct: (product: Product) => void;
   adminDeleteProduct: (productId: string) => void;
   adminUpdateOrderStatus: (orderId: string, status: OrderStatus, note?: string) => void;
+  adminUpdatePaymentStatus: (orderId: string, paymentStatus: PaymentStatus, note?: string) => void;
   adminUpdateApparel: (type: ApparelType, patch: Partial<StoreState['apparel'][ApparelType]>) => void;
   adminSaveCoupon: (coupon: Coupon) => void;
   adminDeleteCoupon: (couponId: string) => void;
+  adminAddReview: (input: Omit<Review, 'id' | 'createdAt'>) => void;
   adminUpdateReviewStatus: (reviewId: string, status: Review['status']) => void;
+  adminReplyReview: (reviewId: string, reply: string) => void;
+  adminDeleteReview: (reviewId: string) => void;
+  adminUpdateHeroSlides: (slides: HeroSlide[]) => void;
   adminUpdateBanners: (banners: HomepageBanner) => void;
   adminUpdateSettings: (settings: Partial<CampaignSettings>) => void;
   adminResolveInquiry: (inquiryId: string) => void;
@@ -556,6 +567,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [pushToast]
   );
 
+  const adminUpdatePaymentStatus = useCallback(
+    (orderId: string, paymentStatus: PaymentStatus, note?: string) => {
+      setState((prev) => updateOrderPaymentStatusAdmin(prev, orderId, paymentStatus, note));
+      pushToast(`Payment marked as ${paymentStatus}.`, 'success');
+    },
+    [pushToast]
+  );
+
   const adminUpdateApparel = useCallback(
     (type: ApparelType, patch: Partial<StoreState['apparel'][ApparelType]>) => {
       setState((prev) => updateApparelItem(prev, type, patch));
@@ -582,10 +601,42 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [pushToast]
   );
 
+  const adminAddReview = useCallback(
+    (input: Omit<Review, 'id' | 'createdAt'>) => {
+      setState((prev) => addReview(prev, input));
+      pushToast('Review added to storefront.', 'success');
+    },
+    [pushToast]
+  );
+
   const adminUpdateReviewStatus = useCallback(
     (reviewId: string, status: Review['status']) => {
       setState((prev) => updateReviewStatus(prev, reviewId, status));
       pushToast(`Review marked ${status}.`, 'info');
+    },
+    [pushToast]
+  );
+
+  const adminReplyReview = useCallback(
+    (reviewId: string, reply: string) => {
+      setState((prev) => replyToReview(prev, reviewId, reply));
+      pushToast('Admin reply saved.', 'success');
+    },
+    [pushToast]
+  );
+
+  const adminDeleteReview = useCallback(
+    (reviewId: string) => {
+      setState((prev) => deleteReview(prev, reviewId));
+      pushToast('Review deleted.', 'info');
+    },
+    [pushToast]
+  );
+
+  const adminUpdateHeroSlides = useCallback(
+    (slides: HeroSlide[]) => {
+      setState((prev) => updateHeroSlides(prev, slides));
+      pushToast('Hero slideshow updated.', 'success');
     },
     [pushToast]
   );
@@ -669,10 +720,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     adminSaveProduct,
     adminDeleteProduct,
     adminUpdateOrderStatus,
+    adminUpdatePaymentStatus,
     adminUpdateApparel,
     adminSaveCoupon,
     adminDeleteCoupon,
+    adminAddReview,
     adminUpdateReviewStatus,
+    adminReplyReview,
+    adminDeleteReview,
+    adminUpdateHeroSlides,
     adminUpdateBanners,
     adminUpdateSettings,
     adminResolveInquiry,

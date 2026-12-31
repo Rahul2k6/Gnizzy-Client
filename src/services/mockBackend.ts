@@ -1,7 +1,9 @@
 import {
   createSeedState,
+  DEFAULT_HERO_SLIDES,
   ORIGINAL_LOWER_WEAR_PATH,
   ORIGINAL_UPPER_WEAR_PATH,
+  SAMPLE_DEMO_REVIEWS,
   STORE_STORAGE_KEY,
 } from '../data/seedData';
 import type {
@@ -14,11 +16,13 @@ import type {
   Coupon,
   Customer,
   CustomerRewardRecord,
+  HeroSlide,
   HomepageBanner,
   Order,
   OrderLineItem,
   OrderStatus,
   PaymentMethod,
+  PaymentStatus,
   Product,
   ProductVariant,
   Review,
@@ -49,7 +53,7 @@ export function loadStoreState(): StoreState {
       saveStoreState(seed);
       return seed;
     }
-    // Backfill newly attached official apparel photography for returning local sessions
+    // Backfill newly attached official apparel photography, hero slides, sample reviews & payment flags
     let patched = false;
     if (parsed.apparel?.upper_wear && !parsed.apparel.upper_wear.image) {
       parsed.apparel.upper_wear.image = ORIGINAL_UPPER_WEAR_PATH;
@@ -58,6 +62,37 @@ export function loadStoreState(): StoreState {
     if (parsed.apparel?.lower_wear && !parsed.apparel.lower_wear.image) {
       parsed.apparel.lower_wear.image = ORIGINAL_LOWER_WEAR_PATH;
       patched = true;
+    }
+    if (!parsed.heroSlides || parsed.heroSlides.length === 0) {
+      parsed.heroSlides = DEFAULT_HERO_SLIDES.map((s) => ({ ...s }));
+      patched = true;
+    }
+    if (!parsed.sampleReviewsBackfilled && (!parsed.reviews || parsed.reviews.length === 0)) {
+      parsed.reviews = SAMPLE_DEMO_REVIEWS.map((r) => ({ ...r }));
+      parsed.sampleReviewsBackfilled = true;
+      patched = true;
+    }
+    if (parsed.settings) {
+      if (parsed.settings.upiEnabled === undefined) {
+        parsed.settings.upiEnabled = true;
+        patched = true;
+      }
+      if (parsed.settings.cardEnabled === undefined) {
+        parsed.settings.cardEnabled = true;
+        patched = true;
+      }
+      if (parsed.settings.netbankingEnabled === undefined) {
+        parsed.settings.netbankingEnabled = true;
+        patched = true;
+      }
+      if (parsed.settings.gstPercent === undefined) {
+        parsed.settings.gstPercent = 18;
+        patched = true;
+      }
+      if (parsed.settings.gatewayFeePercent === undefined) {
+        parsed.settings.gatewayFeePercent = 2;
+        patched = true;
+      }
     }
     if (patched) {
       saveStoreState(parsed);
@@ -870,4 +905,73 @@ export function updateReviewStatus(
     ...state,
     reviews: state.reviews.map((r) => (r.id === reviewId ? { ...r, status } : r)),
   });
+}
+
+export function replyToReview(state: StoreState, reviewId: string, reply: string): StoreState {
+  return saveStoreState({
+    ...state,
+    reviews: state.reviews.map((r) =>
+      r.id === reviewId ? { ...r, adminReply: reply.trim() || undefined } : r
+    ),
+  });
+}
+
+export function deleteReview(state: StoreState, reviewId: string): StoreState {
+  return saveStoreState({
+    ...state,
+    reviews: state.reviews.filter((r) => r.id !== reviewId),
+    sampleReviewsBackfilled: true,
+  });
+}
+
+export function updateHeroSlides(state: StoreState, slides: HeroSlide[]): StoreState {
+  return saveStoreState({ ...state, heroSlides: slides });
+}
+
+export function updateOrderPaymentStatusAdmin(
+  currentState: StoreState,
+  orderId: string,
+  newPaymentStatus: PaymentStatus,
+  note?: string
+): StoreState {
+  const now = new Date().toISOString();
+  const target = currentState.orders.find((o) => o.id === orderId);
+  if (!target) return currentState;
+
+  if (newPaymentStatus === 'Refunded' && target.orderStatus !== 'Refunded') {
+    return updateOrderStatusAdmin(
+      currentState,
+      orderId,
+      'Refunded',
+      note || 'Refund issued directly from Payments ledger; stock restored once.'
+    );
+  }
+
+  const nextOrders = currentState.orders.map((o) => {
+    if (o.id !== orderId) return o;
+    const feePct = (currentState.settings.gatewayFeePercent ?? 2) / 100;
+    const computedFee =
+      newPaymentStatus === 'Paid' && o.paymentMethod !== 'cod'
+        ? Math.round(o.total * feePct)
+        : o.gatewayFee;
+    return {
+      ...o,
+      paymentStatus: newPaymentStatus,
+      gatewayFee: computedFee,
+      paymentReference:
+        o.paymentReference ||
+        `PAY-${o.orderNumber.replace(/[^A-Z0-9]/gi, '')}-${o.paymentMethod.toUpperCase()}`,
+      timeline: [
+        ...o.timeline,
+        {
+          status: o.orderStatus,
+          timestamp: now,
+          note: note || `Payment status updated to ${newPaymentStatus} via Payments ledger.`,
+        },
+      ],
+      updatedAt: now,
+    };
+  });
+
+  return saveStoreState({ ...currentState, orders: nextOrders });
 }
