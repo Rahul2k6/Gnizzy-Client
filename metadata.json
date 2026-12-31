@@ -1,0 +1,6 @@
+{
+  "name": "GNIZZY Premium Plant Protein",
+  "description": "Premium plant protein storefront, interactive shopping experience, customer account portal, and demo admin suite for GNIZZY.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
