@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
-import { ORIGINAL_CHOCOLATE_JAR_PATH } from '../../data/seedData';
+import {
+  ORIGINAL_CHOCOLATE_JAR_PATH,
+  ORIGINAL_LOWER_WEAR_PATH,
+  ORIGINAL_UPPER_WEAR_PATH,
+} from '../../data/seedData';
 import type { ApparelType, FlavourType } from '../../types/store';
 
 export const CHOC_CUTOUT_PATH = '/assets/gnizzy_choc_cutout.png';
@@ -18,9 +22,9 @@ interface ProductMediaProps {
 }
 
 /**
- * Composites the exact untouched original GNIZZY Chocolate jar cutout onto
- * cinematic travertine / mossy dark basalt rock stages with realistic dual-layer
- * contact shadows and volumetric rim glow.
+ * Composites the exact untouched original GNIZZY Chocolate jar cutout directly onto
+ * the flat horizontal rock ledge of our cinematic ivory travertine and dark emerald
+ * basalt photography with dual-layer ambient-occlusion contact shadows.
  */
 export const ProductMedia: React.FC<ProductMediaProps> = ({
   flavour,
@@ -33,15 +37,24 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
 
-  // Prefer the clean transparent cutout for the default original Chocolate photo
   const isCustomUploaded =
     image && image !== ORIGINAL_CHOCOLATE_JAR_PATH && image.trim().length > 0;
-  const resolvedChocSrc = isCustomUploaded ? image : imgError ? ORIGINAL_CHOCOLATE_JAR_PATH : CHOC_CUTOUT_PATH;
+  const resolvedChocSrc = isCustomUploaded
+    ? image
+    : imgError
+    ? ORIGINAL_CHOCOLATE_JAR_PATH
+    : CHOC_CUTOUT_PATH;
   const stageBg = darkBackdrop ? EMERALD_ROCK_BG : IVORY_ROCK_BG;
+  // Exact vertical coordinate matching the flat horizontal top surface of each generated rock slab
+  const rockTopBottomClass = darkBackdrop ? 'bottom-[26%]' : 'bottom-[32%]';
 
   if (flavour === 'dual-combo') {
     return (
-      <div className={`relative w-full h-full overflow-hidden ${darkBackdrop ? 'bg-[#13211D]' : 'bg-[#EFECE5]'} ${className}`}>
+      <div
+        className={`relative w-full h-full overflow-hidden ${
+          darkBackdrop ? 'bg-[#101C18]' : 'bg-[#EFECE5]'
+        } ${className}`}
+      >
         <img
           src={stageBg}
           alt=""
@@ -50,21 +63,25 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
           className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
         />
         {darkBackdrop && (
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0D1815]/55 via-transparent to-[#0D1815]/30 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1512]/55 via-transparent to-[#0B1512]/32 pointer-events-none" />
         )}
-        {/* Volumetric golden rim light behind jars */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-[15%] top-[16%] bottom-[22%] jar-rim-glow pointer-events-none"
+          className="absolute inset-x-[10%] top-[10%] bottom-[26%] jar-rim-glow pointer-events-none"
         />
 
-        {/* Jars anchored physically atop the rock pedestal */}
-        <div className="absolute inset-x-0 bottom-[21%] sm:bottom-[22%] flex items-end justify-center px-4">
-          <div className="relative flex items-end justify-center w-full max-w-[340px]">
-            {/* Contact shadow strip along stone top */}
+        <div className={`absolute inset-x-0 ${rockTopBottomClass} flex items-end justify-center px-3`}>
+          <div className="relative flex items-end justify-center w-full max-w-[350px]">
+            {/* Grounded dual-jar contact shadow directly on the flat rock surface */}
             <div
               aria-hidden="true"
-              className={`absolute -bottom-2 left-[10%] right-[10%] h-5 rounded-full blur-[5px] pointer-events-none ${
+              className={`absolute -bottom-1.5 left-[8%] right-[8%] h-4 rounded-full blur-[4px] pointer-events-none ${
+                darkBackdrop ? 'jar-contact-shadow' : 'jar-contact-shadow-ivory'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className={`absolute -bottom-3 left-[4%] right-[4%] h-7 rounded-full blur-[11px] opacity-70 pointer-events-none ${
                 darkBackdrop ? 'jar-contact-shadow' : 'jar-contact-shadow-ivory'
               }`}
             />
@@ -74,12 +91,11 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
                 alt={`${alt} — Chocolate jar`}
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
-                className="w-full h-auto max-h-[250px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.34)] transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
+                className="w-full h-auto max-h-[250px] object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.38)] transition-transform duration-300 ease-out group-hover:-translate-y-1"
               />
             </div>
-            <div className="relative z-0 w-[44%] mb-[2px]">
-              <VanillaEditorialVessel
-                label="VANILLA"
+            <div className="relative z-0 w-[44%] mb-[2px] transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
+              <RealisticVanillaJar
                 weight={weight?.split('+')[1]?.trim() || '450 g'}
                 dark={darkBackdrop}
               />
@@ -104,7 +120,11 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
 
   if (flavour === 'vanilla' && !isCustomUploaded) {
     return (
-      <div className={`relative w-full h-full overflow-hidden ${darkBackdrop ? 'bg-[#13211D]' : 'bg-[#EFECE5]'} ${className}`}>
+      <div
+        className={`relative w-full h-full overflow-hidden ${
+          darkBackdrop ? 'bg-[#101C18]' : 'bg-[#EFECE5]'
+        } ${className}`}
+      >
         <img
           src={stageBg}
           alt=""
@@ -113,18 +133,28 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
           className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
         />
         {darkBackdrop && (
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0D1815]/55 via-transparent to-[#0D1815]/30 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1512]/50 via-transparent to-[#0B1512]/28 pointer-events-none" />
         )}
-        <div className="absolute inset-x-0 bottom-[21%] sm:bottom-[22%] flex items-end justify-center px-6">
-          <div className="relative w-[52%] max-w-[195px]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-[18%] top-[14%] bottom-[30%] jar-rim-glow opacity-75 pointer-events-none"
+        />
+        <div className={`absolute inset-x-0 ${rockTopBottomClass} flex items-end justify-center px-6`}>
+          <div className="relative w-[50%] max-w-[198px]">
             <div
               aria-hidden="true"
-              className={`absolute -bottom-2 inset-x-2 h-4 rounded-full blur-[4px] pointer-events-none ${
+              className={`absolute -bottom-1.5 inset-x-1 h-4 rounded-full blur-[4px] pointer-events-none ${
                 darkBackdrop ? 'jar-contact-shadow' : 'jar-contact-shadow-ivory'
               }`}
             />
-            <div className="relative z-10 transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
-              <VanillaEditorialVessel label="VANILLA" weight={weight} dark={darkBackdrop} />
+            <div
+              aria-hidden="true"
+              className={`absolute -bottom-3 -inset-x-3 h-6 rounded-full blur-[10px] opacity-65 pointer-events-none ${
+                darkBackdrop ? 'jar-contact-shadow' : 'jar-contact-shadow-ivory'
+              }`}
+            />
+            <div className="relative z-10 transition-transform duration-300 ease-out group-hover:-translate-y-1">
+              <RealisticVanillaJar weight={weight} dark={darkBackdrop} />
             </div>
           </div>
         </div>
@@ -139,10 +169,14 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
     );
   }
 
-  // Chocolate (or uploaded custom product image) resting physically on the rock pedestal
+  // Chocolate (or custom admin-uploaded product image) resting physically atop the flat rock slab
   const isLargerPack = weight === '1 kg';
   return (
-    <div className={`relative w-full h-full overflow-hidden ${darkBackdrop ? 'bg-[#13211D]' : 'bg-[#EFECE5]'} ${className}`}>
+    <div
+      className={`relative w-full h-full overflow-hidden ${
+        darkBackdrop ? 'bg-[#101C18]' : 'bg-[#EFECE5]'
+      } ${className}`}
+    >
       <img
         src={stageBg}
         alt=""
@@ -151,22 +185,21 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
         className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none"
       />
       {darkBackdrop && (
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0D1815]/50 via-transparent to-[#0D1815]/28 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1512]/50 via-transparent to-[#0B1512]/28 pointer-events-none" />
       )}
       {darkBackdrop && (
         <div
           aria-hidden="true"
-          className="absolute inset-x-[12%] top-[14%] bottom-[24%] jar-rim-glow pointer-events-none"
+          className="absolute inset-x-[12%] top-[12%] bottom-[26%] jar-rim-glow pointer-events-none"
         />
       )}
 
-      <div className="absolute inset-x-0 bottom-[21%] sm:bottom-[22%] flex items-end justify-center px-6">
+      <div className={`absolute inset-x-0 ${rockTopBottomClass} flex items-end justify-center px-6`}>
         <div
           className={`relative flex items-end justify-center transition-transform duration-300 ease-out group-hover:-translate-y-1 ${
-            isLargerPack ? 'w-[58%] max-w-[245px]' : 'w-[54%] max-w-[225px]'
+            isLargerPack ? 'w-[57%] max-w-[235px]' : 'w-[53%] max-w-[216px]'
           }`}
         >
-          {/* Tight ambient-occlusion + wide soft contact shadow onto the rock slab */}
           <div
             aria-hidden="true"
             className={`absolute -bottom-1.5 inset-x-1 h-4 rounded-full blur-[4px] pointer-events-none ${
@@ -175,7 +208,7 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
           />
           <div
             aria-hidden="true"
-            className={`absolute -bottom-3 -inset-x-4 h-6 rounded-full blur-[10px] opacity-65 pointer-events-none ${
+            className={`absolute -bottom-3 -inset-x-4 h-6 rounded-full blur-[11px] opacity-70 pointer-events-none ${
               darkBackdrop ? 'jar-contact-shadow' : 'jar-contact-shadow-ivory'
             }`}
           />
@@ -184,7 +217,7 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
             alt={alt}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className={`relative z-10 w-full h-auto object-contain drop-shadow-[0_14px_22px_rgba(12,20,16,0.3)] ${
+            className={`relative z-10 w-full h-auto object-contain drop-shadow-[0_14px_22px_rgba(12,20,16,0.34)] ${
               isCustomUploaded ? 'rounded-sm' : ''
             }`}
           />
@@ -206,39 +239,81 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
   );
 };
 
-const VanillaEditorialVessel: React.FC<{ label: string; weight?: string; dark?: boolean }> = ({
-  label,
+/**
+ * Photorealistically shaded 3D cylindrical companion jar for Vanilla
+ * (until client uploads official Vanilla photography via Admin Portal).
+ * Preserves brand honesty: no fabricated mascots, labels, or nutrition values.
+ */
+const RealisticVanillaJar: React.FC<{ weight?: string; dark?: boolean }> = ({
   weight,
   dark = false,
 }) => {
   return (
-    <div className="w-full flex flex-col items-center select-none drop-shadow-[0_16px_26px_rgba(12,20,16,0.3)]">
-      {/* Matte ribbed cap */}
+    <div className="w-full flex flex-col items-center select-none drop-shadow-[0_18px_28px_rgba(10,18,14,0.38)]">
+      {/* Matte ribbed lid with realistic cylindrical shading & vertical striations */}
       <div
-        className={`w-[76%] h-4 rounded-t-sm border ${
-          dark ? 'bg-[#101C18] border-[#D5AF76]/35' : 'bg-[#1A2D28] border-[#101C18]'
+        className={`relative w-[78%] h-6 sm:h-7 rounded-t-[6px] rounded-b-[2px] border overflow-hidden ${
+          dark ? 'border-white/15' : 'border-black/40'
         }`}
-      />
-      <div className="w-[70%] h-1.5 bg-[#0D1714]" />
-      {/* Jar body */}
-      <div
-        className={`w-full aspect-[4/4.35] rounded-md border flex flex-col items-center justify-between px-3 py-4 text-center ${
-          dark
-            ? 'bg-gradient-to-br from-[#F7F6F2] via-[#ECEAE2] to-[#DAD6CB] border-[#D5AF76]/45 text-[#172824]'
-            : 'bg-gradient-to-br from-[#FFFFFF] via-[#F5F4F0] to-[#E3DFD4] border-[#CBC8BE] text-[#172824]'
-        }`}
+        style={{
+          background:
+            'linear-gradient(90deg, #0D1110 0%, #242A28 18%, #3B423F 30%, #191E1D 58%, #0E1211 84%, #1C2220 100%)',
+        }}
       >
-        <span className="text-[9px] tracking-[0.22em] uppercase opacity-65">GNIZZY</span>
-        <div className="space-y-1">
-          <div className="w-8 h-px bg-[#D5AF76] mx-auto" />
-          <p className="font-serif text-lg sm:text-xl font-semibold tracking-[0.04em] leading-none pt-1">
-            {label === 'VANILLA' ? 'Vanilla' : 'Chocolate'}
+        <div className="absolute inset-0 lid-striations opacity-75" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-b from-white/25 to-transparent" />
+      </div>
+
+      {/* Glossy black jar shoulder with realistic specular rim reflection */}
+      <div
+        className="relative w-[96%] h-5 sm:h-6 rounded-t-[18px] overflow-hidden"
+        style={{
+          background:
+            'linear-gradient(90deg, #070A09 0%, #1B201E 17%, #4A514E 28%, #141917 48%, #060908 78%, #1C2220 100%)',
+        }}
+      >
+        <div className="absolute top-1 left-[14%] w-[24%] h-1.5 rounded-full bg-white/30 blur-[1.5px]" />
+        <div className="absolute bottom-0 inset-x-0 h-px bg-[#D5AF76]/45" />
+      </div>
+
+      {/* Cylindrical porcelain-ivory body with wraparound lighting */}
+      <div
+        className="relative w-full aspect-[4/3.65] flex flex-col items-center justify-between px-3 py-4 text-center overflow-hidden border-x border-black/10"
+        style={{
+          background:
+            'linear-gradient(90deg, #CBC6B8 0%, #ECE8DE 16%, #FFFFFF 31%, #F5F2EA 54%, #DDD8CC 82%, #BEB9AA 100%)',
+        }}
+      >
+        <div className="w-full flex flex-col items-center gap-0.5">
+          <span className="text-[8px] sm:text-[9px] tracking-[0.26em] uppercase text-[#172824]/70 font-medium">
+            GNIZZY
+          </span>
+          <div className="w-10 h-px bg-[#D5AF76]" />
+        </div>
+
+        <div className="space-y-0.5">
+          <p className="font-serif text-[20px] sm:text-[24px] font-semibold tracking-[0.03em] leading-none text-[#172824]">
+            Vanilla
           </p>
-          <p className="text-[9px] tracking-[0.14em] uppercase opacity-60">Plant Protein</p>
+          <p className="text-[8px] sm:text-[9px] tracking-[0.16em] uppercase text-[#326D63] font-medium">
+            Plant Protein
+          </p>
         </div>
-        <div className="text-[10px] font-price font-medium tracking-[0.04em] opacity-75">
-          {weight || '450 g / 1 kg'}
+
+        <div className="w-full border-t border-[#172824]/12 pt-1.5 flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-price font-medium text-[#172824]/80">
+          <span>{weight || '450 g'}</span>
         </div>
+      </div>
+
+      {/* Rounded glossy black jar base */}
+      <div
+        className="relative w-[96%] h-5 sm:h-6 rounded-b-[18px] overflow-hidden"
+        style={{
+          background:
+            'linear-gradient(90deg, #060908 0%, #1C211F 20%, #3E4542 32%, #111514 55%, #050807 82%, #181D1B 100%)',
+        }}
+      >
+        <div className="absolute top-0 inset-x-0 h-px bg-white/25" />
       </div>
     </div>
   );
@@ -252,6 +327,10 @@ interface ApparelMediaProps {
   className?: string;
 }
 
+/**
+ * Renders the client's REAL attached Gym Upper Wear (image_a7b001b4.png) and
+ * Gym Lower Wear (image_91e17628.png) photography inside refined editorial frames.
+ */
 export const ApparelMedia: React.FC<ApparelMediaProps> = ({
   type,
   image,
@@ -260,79 +339,51 @@ export const ApparelMedia: React.FC<ApparelMediaProps> = ({
   className = '',
 }) => {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc =
+    image && image.trim().length > 0
+      ? image
+      : type === 'upper_wear'
+      ? ORIGINAL_UPPER_WEAR_PATH
+      : ORIGINAL_LOWER_WEAR_PATH;
 
-  if (image && !failed) {
+  if (failed) {
     return (
       <div
-        className={`w-full h-full flex items-center justify-center overflow-hidden ${
-          darkBackdrop ? 'stone-stage-dark' : 'stone-stage'
+        className={`w-full h-full flex items-center justify-center p-4 text-xs uppercase tracking-[0.1em] ${
+          darkBackdrop ? 'bg-[#172824] text-[#D5AF76]' : 'stone-stage text-[#20372F]'
         } ${className}`}
       >
-        <img
-          src={image}
-          alt={alt}
-          referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
-          className="w-full h-full object-contain p-3"
-        />
+        {type === 'upper_wear' ? 'Gym Upper Wear' : 'Gym Lower Wear'}
       </div>
     );
   }
 
-  const stroke = darkBackdrop ? '#D5AF76' : '#20372F';
-  const fill = darkBackdrop ? 'rgba(213,175,118,0.1)' : 'rgba(32,55,47,0.06)';
-
   return (
     <div
-      className={`w-full h-full flex flex-col items-center justify-center gap-2 p-4 ${
-        darkBackdrop
-          ? 'bg-gradient-to-br from-[#20372F]/90 to-[#111E1A]/95 text-[#F5F4F0]'
-          : 'stone-stage text-[#20372F]'
+      className={`relative w-full h-full overflow-hidden flex items-center justify-center ${
+        type === 'upper_wear' ? 'bg-[#9C9D9F]' : 'bg-[#202322]'
       } ${className}`}
     >
-      {type === 'upper_wear' ? (
-        <svg viewBox="0 0 120 120" className="w-[58%] max-w-[116px] h-auto" fill="none" aria-hidden="true">
-          <path
-            d="M38 22L18 36L28 54L38 48V98H82V48L92 54L102 36L82 22C77 30 69 34 60 34C51 34 43 30 38 22Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="2.1"
-            strokeLinejoin="round"
-          />
-          <path d="M46 25C50 32 70 32 74 25" stroke={stroke} strokeWidth="1.5" />
-          <text
-            x="60"
-            y="64"
-            textAnchor="middle"
-            fontSize="9"
-            letterSpacing="2.4"
-            fill={stroke}
-            fontFamily="Cormorant Garamond, serif"
-            fontWeight="600"
-          >
-            GNIZZY
-          </text>
-        </svg>
-      ) : (
-        <svg viewBox="0 0 120 120" className="w-[54%] max-w-[104px] h-auto" fill="none" aria-hidden="true">
-          <path
-            d="M36 20H84L90 100H66L60 54L54 100H30L36 20Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth="2.1"
-            strokeLinejoin="round"
-          />
-          <line x1="36" y1="30" x2="84" y2="30" stroke={stroke} strokeWidth="1.5" />
-          <path d="M56 30V40M64 30V40" stroke={stroke} strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      )}
-      <span
-        className={`text-[10px] tracking-[0.14em] uppercase text-center ${
-          darkBackdrop ? 'text-[#D5AF76]/90' : 'text-[#20372F]/70'
+      <img
+        src={resolvedSrc}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+          type === 'upper_wear'
+            ? 'object-cover object-center'
+            : 'object-cover object-[50%_28%]'
         }`}
-      >
-        {type === 'upper_wear' ? 'Gym Upper Wear' : 'Gym Lower Wear'}
-      </span>
+      />
+      {/* Subtle cinematic vignette matching dark luxury aesthetic */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 pointer-events-none ${
+          darkBackdrop
+            ? 'bg-gradient-to-t from-[#0D1815]/55 via-transparent to-[#0D1815]/18'
+            : 'bg-gradient-to-t from-[#172824]/18 via-transparent to-transparent'
+        }`}
+      />
     </div>
   );
 };

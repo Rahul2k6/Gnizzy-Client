@@ -1,4 +1,9 @@
-import { createSeedState, STORE_STORAGE_KEY } from '../data/seedData';
+import {
+  createSeedState,
+  ORIGINAL_LOWER_WEAR_PATH,
+  ORIGINAL_UPPER_WEAR_PATH,
+  STORE_STORAGE_KEY,
+} from '../data/seedData';
 import type {
   Address,
   ApparelSize,
@@ -43,6 +48,19 @@ export function loadStoreState(): StoreState {
       const seed = createSeedState();
       saveStoreState(seed);
       return seed;
+    }
+    // Backfill newly attached official apparel photography for returning local sessions
+    let patched = false;
+    if (parsed.apparel?.upper_wear && !parsed.apparel.upper_wear.image) {
+      parsed.apparel.upper_wear.image = ORIGINAL_UPPER_WEAR_PATH;
+      patched = true;
+    }
+    if (parsed.apparel?.lower_wear && !parsed.apparel.lower_wear.image) {
+      parsed.apparel.lower_wear.image = ORIGINAL_LOWER_WEAR_PATH;
+      patched = true;
+    }
+    if (patched) {
+      saveStoreState(parsed);
     }
     return parsed;
   } catch {

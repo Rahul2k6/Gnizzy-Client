@@ -3,6 +3,8 @@ import type { ApparelSize, StoreState } from '../types/store';
 export const ORIGINAL_LOGO_PATH = '/assets/aistudio/Gnizzy_Logo_hd__2__308ff725.png';
 export const ORIGINAL_CHOCOLATE_JAR_PATH =
   '/assets/aistudio/WhatsApp_Image_2026-12-31_at_6.36.27_PM_d466abd8.jpeg';
+export const ORIGINAL_UPPER_WEAR_PATH = '/assets/aistudio/image_a7b001b4.png';
+export const ORIGINAL_LOWER_WEAR_PATH = '/assets/aistudio/image_91e17628.png';
 
 export const APPAREL_SIZES: ApparelSize[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
@@ -975,8 +977,8 @@ export function createSeedState(): StoreState {
         name: 'GNIZZY Gym Upper Wear',
         subtitle: 'Complimentary with Dual Combo',
         description:
-          'Awarded automatically at ₹0 — one piece per eligible Chocolate + Vanilla Dual Combo purchased while stock lasts. Official apparel photography can be uploaded via the Admin Portal.',
-        image: '',
+          'Awarded automatically at ₹0 — one piece per eligible Chocolate + Vanilla Dual Combo purchased while stock lasts. Official apparel photography can be replaced anytime via the Admin Portal.',
+        image: ORIGINAL_UPPER_WEAR_PATH,
         enabled: true,
         availableSizes: ['S', 'M', 'L', 'XL', 'XXL'],
         sizes: { S: 8, M: 14, L: 16, XL: 10, XXL: 4 },
@@ -987,8 +989,8 @@ export function createSeedState(): StoreState {
         name: 'GNIZZY Gym Lower Wear',
         subtitle: '10th Customer Milestone Reward',
         description:
-          'Complimentary reward allocated strictly after successful payment to every eligible milestone customer on their first paid order. Official apparel photography can be uploaded via the Admin Portal.',
-        image: '',
+          'Complimentary reward allocated strictly after successful payment to every eligible milestone customer on their first paid order. Official apparel photography can be replaced anytime via the Admin Portal.',
+        image: ORIGINAL_LOWER_WEAR_PATH,
         enabled: true,
         availableSizes: ['S', 'M', 'L', 'XL', 'XXL'],
         sizes: { S: 5, M: 8, L: 10, XL: 6, XXL: 3 },
